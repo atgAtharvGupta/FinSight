@@ -30,9 +30,15 @@ except Exception as e:
     sentiment_analyzer = None
 
 # --- CORS Middleware ---
+import os
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # For development, replace with your frontend URL in production
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:5173", 
+        "https://your-frontend-domain.vercel.app",  # Replace with your actual frontend URL
+        "https://your-frontend-domain.netlify.app"  # Replace with your actual frontend URL
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

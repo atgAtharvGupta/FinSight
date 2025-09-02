@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { 
   searchCompanies, 
   getCompanySuggestions,
@@ -13,6 +13,7 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false)
   const [companySuggestions, setCompanySuggestions] = useState([])
   const [showSuggestions, setShowSuggestions] = useState(false)
+  const searchContainerRef = useRef(null)
 
   // Search for companies as user types
   useEffect(() => {
@@ -35,6 +36,20 @@ export default function ChatPage() {
 
     return () => clearTimeout(searchTimer)
   }, [input])
+
+  // Handle click outside to close suggestions
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target)) {
+        setShowSuggestions(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -101,7 +116,7 @@ export default function ChatPage() {
       <div className="flex-1 max-w-6xl mx-auto w-full p-6 flex flex-col">
         <h1 className="text-3xl font-bold mb-8 text-center">News Analysis Chat</h1>
         
-        <div className="flex-1 bg-[#1e1f20] rounded-lg border border-gray-700 p-6 mb-6 overflow-hidden flex flex-col">
+        <div className="flex-1 bg-[#1e1f20] rounded-lg border border-gray-700 p-6 mb-6 flex flex-col">
           <div className="flex-1 overflow-auto mb-4 space-y-4">
             {history.length === 0 && (
               <div className="text-center text-gray-400 mt-12">
@@ -130,9 +145,9 @@ export default function ChatPage() {
             )}
           </div>
 
-          <form onSubmit={handleSubmit} className="relative">
+          <form onSubmit={handleSubmit} className="relative z-40">
             <div className="flex gap-4">
-              <div className="flex-1 relative">
+              <div className="flex-1 relative" ref={searchContainerRef}>
                 <input 
                   value={input} 
                   onChange={(e) => setInput(e.target.value)} 
@@ -140,20 +155,20 @@ export default function ChatPage() {
                   placeholder="Enter company name (e.g., Reliance, TCS, HDFC)" 
                   disabled={loading}
                   onFocus={() => setShowSuggestions(companySuggestions.length > 0)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                 />
                 
                 {/* Company Suggestions Dropdown */}
                 {showSuggestions && companySuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-[#1e1f20] border border-gray-600 rounded-md shadow-lg z-10 max-h-48 overflow-auto">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-[#1e1f20] border border-gray-600 rounded-md shadow-xl z-50 min-h-[100px] max-h-64 overflow-auto">
                     {companySuggestions.map((company) => (
                       <div
                         key={company.id}
-                        className="px-4 py-2 hover:bg-gray-700 cursor-pointer border-b border-gray-700 last:border-b-0"
+                        className="px-4 py-3 hover:bg-gray-700 cursor-pointer border-b border-gray-700 last:border-b-0 transition-colors"
+                        onMouseDown={(e) => e.preventDefault()} // Prevent input blur
                         onClick={() => handleSuggestionClick(company)}
                       >
-                        <div className="text-white font-medium">{company.company_name}</div>
-                        <div className="text-gray-400 text-sm">{company.ticker}</div>
+                        <div className="text-white font-medium text-sm">{company.company_name}</div>
+                        <div className="text-gray-400 text-xs mt-1">{company.ticker}</div>
                       </div>
                     ))}
                   </div>
